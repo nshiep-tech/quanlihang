@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kho Hoàn Cua: đơn hàng, quét mã, tồn kho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
+<style>
+:root{--navy:#0c1f4d;--navy2:#16307a;--red:#d4202f;--bg:#f2f4fa;--card:#fff;--ink:#0f1a36;--mute:#58627f;--line:#d8def0;--okc:#13804f;--soft:#e9edfa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#07102b;--navy2:#8fb0ff;--red:#ff4d5e;--bg:#0a1226;--card:#121d3d;--ink:#e9eefc;--mute:#9ba8cc;--line:#26345f;--okc:#4cd08c;--soft:#1a2750}}
+:root[data-theme="dark"]{--navy:#07102b;--navy2:#8fb0ff;--red:#ff4d5e;--bg:#0a1226;--card:#121d3d;--ink:#e9eefc;--mute:#9ba8cc;--line:#26345f;--okc:#4cd08c;--soft:#1a2750}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#0c1f4d 0%,#16307a 100%);color:#fff;padding:18px 16px 16px;border-bottom:5px solid var(--red);position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;background:var(--red);opacity:.9;transform:rotate(25deg);border-radius:18px}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.logo{width:44px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center}
+h1{font-size:20px;font-weight:800;margin:0;letter-spacing:.2px}
+.gift{margin:2px 0 0;font-size:13px;color:#cfd9ff}.gift b{color:#fff}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;padding:14px 16px 4px}
+.k{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--navy2);border-radius:10px;padding:9px 12px}
+.k:nth-child(4){border-left-color:var(--red)}
+.k small{color:var(--mute);display:block;font-size:12px}.k b{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:6px;padding:10px 16px 0;position:sticky;top:0;z-index:5;background:var(--bg);overflow-x:auto}
+nav button{white-space:nowrap;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
+.tab{display:none;padding:12px 16px 24px}.tab.on{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px}
+.wide{grid-column:1/-1}
+h2{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--navy2)}
+.modes{display:flex;gap:6px;margin-bottom:8px}.modes button{flex:1}
+button{font:600 14px inherit;font-family:inherit;padding:9px 12px;border-radius:8px;border:1.5px solid var(--navy2);background:transparent;color:var(--navy2);cursor:pointer}
+button.on{background:var(--navy2);color:#fff}
+@media (prefers-color-scheme:dark){button.on{color:#07102b}}
+button.p{background:var(--red);border-color:var(--red);color:#fff}
+button.sm{padding:4px 10px;font-size:12.5px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+input,select{width:100%;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)}
+label{display:block;color:var(--mute);font-size:12px;margin:9px 0 3px}
+#scan{font:600 17px ui-monospace,Menlo,Consolas,monospace;border-color:var(--navy2)}
+#msg{margin-top:10px;padding:10px;border-radius:8px;border:1.5px solid var(--line);color:var(--mute)}
+#msg.ok{border-color:var(--okc);color:var(--okc);background:var(--soft)}#msg.bad{border-color:var(--red);color:var(--red);background:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.cam{position:relative;background:#000;border-radius:10px;overflow:hidden;margin-top:10px;display:none}
+.cam.on{display:block}
+video{width:100%;max-height:300px;display:block;object-fit:cover}
+.frame{position:absolute;inset:18% 18%;border:3px solid var(--red);border-radius:12px;box-shadow:0 0 0 999px rgba(12,31,77,.45)}
+.hint{color:var(--mute);font-size:12px;margin:6px 0 0}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
+th{color:var(--mute);font-size:12px;font-weight:600;background:var(--soft)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;font-weight:600}
+.low{color:#c76a12;font-weight:700}.neg{color:var(--red);font-weight:700}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;border:1px solid var(--navy2);color:var(--navy2);font-size:12px}
+.tag.done{border-color:var(--okc);color:var(--okc)}
+.next{font:800 26px ui-monospace,Menlo,Consolas,monospace;color:var(--red);margin:2px 0}
+.dl div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.log{max-height:360px;overflow:auto}.log div{padding:5px 0;border-bottom:1px solid var(--line)}.log span{color:var(--mute);margin-right:8px}
+#modal{position:fixed;inset:0;background:rgba(7,16,43,.7);display:none;place-items:center;z-index:20;padding:16px}
+#modal.on{display:grid}
+#mbox{background:#fff;color:#0f1a36;border-radius:14px;padding:18px;max-width:360px;width:100%;text-align:center;border-top:6px solid var(--red);max-height:90vh;overflow:auto}
+#mbox svg{width:210px;height:210px}
+#mbox .big{font:800 24px ui-monospace,Menlo,Consolas,monospace;color:#0c1f4d}
+#mbox ul{list-style:none;padding:0;margin:8px 0;text-align:left}#mbox li{padding:4px 0;border-bottom:1px dashed #ccd3ea}
+footer{text-align:center;color:var(--mute);padding:6px 16px 24px;font-size:13px}footer b{color:var(--red)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4202f" stroke-width="2.2" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10" stroke="#0c1f4d"/></svg></div>
+    <div><h1>Kho Hoàn Cua</h1><p class="gift">Thân gửi tặng <b>Hoàn Cua</b></p></div>
+  </div>
+</header>
+<section class="kpi" id="kpi"></section>
+<nav id="nav"><button data-t="in" class="on">Lối vào: quét mã</button><button data-t="ord">Khởi tạo đơn</button><button data-t="inv">Tồn kho</button><button data-t="log">Nhật ký</button></nav>
+
+<section class="tab on" id="t-in">
+  <div class="card">
+    <h2>Chế độ quét</h2>
+    <div class="modes" id="modes"><button data-m="in">Nhập hàng</button><button data-m="lab">Gắn nhãn</button><button data-m="out">Xuất theo đơn</button></div>
+    <div id="fOrder" hidden><label for="selOrder">Đơn đang đóng</label><select id="selOrder"></select></div>
+    <div id="fQty"><label for="qty">Số lượng mỗi lần quét</label><input id="qty" type="number" min="1" value="1"></div>
+    <div id="msg">Chọn chế độ rồi quét mã.</div>
+  </div>
+  <div class="card">
+    <h2>Dữ liệu lối vào</h2>
+    <div class="row"><button class="p" id="camBtn">Quét bằng camera điện thoại</button><button id="photoBtn">Chụp ảnh mã</button></div>
+    <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+    <div class="cam" id="cam"><video id="vid" playsinline muted></video><div class="frame"></div></div>
+    <canvas id="cv" hidden></canvas>
+    <label for="scan">Hoặc gõ tay, hoặc dùng súng quét (nhấn Enter)</label>
+    <input id="scan" autocomplete="off" placeholder="DH-0001 hoặc AO-POLO01-DEN-L">
+    <p class="hint">Quét mã đơn (DH-0001) sẽ tự mở đơn đó ở chế độ xuất. Quét mã SKU sẽ xử lý theo chế độ đang chọn.</p>
+  </div>
+</section>
+
+<section class="tab" id="t-ord">
+  <div class="card">
+    <h2>Khởi tạo mã đơn hàng</h2>
+    <label for="pfx">Phần chữ (1 đến 5 chữ cái)</label>
+    <input id="pfx" maxlength="5" value="DH">
+    <label>Mã đơn tiếp theo = phần chữ + 4 chữ số</label>
+    <div class="next" id="nextCode"></div>
+    <label for="cust">Khách hàng (không bắt buộc)</label>
+    <input id="cust" placeholder="Tên hoặc số điện thoại">
+    <label for="dSku">Thêm sản phẩm vào đơn</label>
+    <div class="row"><select id="dSku" style="flex:3"></select><input id="dQty" type="number" min="1" value="1" style="flex:1"><button id="dAdd" style="flex:1">Thêm</button></div>
+    <div class="dl" id="draft"></div>
+    <div class="row" style="margin-top:12px"><button class="p" id="mkOrder">Tạo đơn và giữ tồn</button></div>
+  </div>
+  <div class="card wide"><h2>Danh sách đơn hàng</h2><div class="wrap"><table id="tOrd"></table></div></div>
+</section>
+
+<section class="tab" id="t-inv">
+  <div class="card wide"><h2>Tồn kho theo SKU</h2><div class="wrap"><table id="tInv"></table></div>
+  <div class="row" style="margin-top:12px"><button id="reset">Đặt lại dữ liệu mẫu</button></div></div>
+</section>
+<section class="tab" id="t-log"><div class="card wide"><h2>Nhật ký quét</h2><div class="log" id="log"></div></div></section>
+
+<footer>Thân gửi tặng <b>Hoàn Cua</b>. Dữ liệu lưu trong trình duyệt của thiết bị này.</footer>
+<div id="modal"><div id="mbox"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const KEY="kho-hoancua-v2";
+const seed=()=>({sk:{
+"AO-POLO01-DEN-L":{n:"Áo polo đen size L",cho:0,ke:12,di:3},
+"AO-POLO01-DEN-M":{n:"Áo polo đen size M",cho:0,ke:8,di:5},
+"QUAN-JEAN02-XAN-30":{n:"Quần jean xanh size 30",cho:6,ke:4,di:2},
+"GIAY-SNK05-TRG-40":{n:"Giày sneaker trắng size 40",cho:0,ke:2,di:1},
+"GIAY-SNK05-TRG-41":{n:"Giày sneaker trắng size 41",cho:10,ke:0,di:0}},
+orders:{},log:[],seq:0,pfx:"DH"});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.sk)S=seed();
+let mode="in",draft={},stream=null,det=null,lastC="",lastT=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const now=()=>new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function beep(ok){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?880:220;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+(ok?.12:.35));}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(ok?40:[80,60,80])}catch(e){}}
+function say(t,ok){const m=$("msg");m.textContent=t;m.className=ok?"ok":"bad";beep(ok);}
+function addLog(t){S.log.unshift({t:now(),x:t});S.log=S.log.slice(0,100);}
+function reserved(k){let r=0;for(const o of Object.values(S.orders))if(!o.done){const l=o.lines[k];if(l)r+=l.q-l.p;}return r;}
+const pad=n=>String(n).padStart(4,"0");
+function nextCode(){let n=S.seq+1,c;do{c=S.pfx+"-"+pad(n);n++}while(S.orders[c]);return c;}
+function qr(text){const q=qrcode(0,"M");q.addData(text);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true});}
+function modal(html){$("mbox").innerHTML=html+'<button class="p" style="margin-top:10px;width:100%" id="mx">Đóng</button>';$("modal").classList.add("on");$("mx").onclick=()=>$("modal").classList.remove("on");}
+function slip(id){const o=S.orders[id];
+  modal(`<div style="font-weight:700;color:#d4202f">PHIẾU ĐÓNG HÀNG</div><div class="big">${esc(id)}</div>${qr(id)}${o.cust?`<div>Khách: ${esc(o.cust)}</div>`:""}<ul>${Object.entries(o.lines).map(([k,l])=>`<li><b>${l.q} x</b> ${esc(k)}<br><small>${esc(S.sk[k]?S.sk[k].n:"")}</small></li>`).join("")}</ul><small>Quét mã QR này để mở đơn.</small>`);}
+function label(k){modal(`<div style="font-weight:700;color:#d4202f">NHÃN SẢN PHẨM</div>${qr(k)}<div class="big" style="font-size:16px">${esc(k)}</div><div>${esc(S.sk[k].n)}</div>`);}
+
+function render(){
+  let cho=0,ke=0,rs=0,di=0;
+  for(const k in S.sk){const s=S.sk[k];cho+=s.cho;ke+=s.ke;di+=s.di;rs+=reserved(k);}
+  $("kpi").innerHTML=[["Chờ gắn nhãn",cho],["Trên kệ",ke],["Đã giữ cho đơn",rs],["Có thể bán",ke-rs],["Đã xuất đi",di]].map(a=>`<div class="k"><small>${a[0]}</small><b>${a[1]}</b></div>`).join("");
+  let h="<tr><th>SKU</th><th>Tên</th><th>Chờ nhãn</th><th>Trên kệ</th><th>Đã giữ</th><th>Có thể bán</th><th>Đã đi</th><th></th></tr>";
+  for(const k in S.sk){const s=S.sk[k],r=reserved(k),a=s.ke-r;
+    h+=`<tr><td class="mono">${esc(k)}</td><td>${esc(s.n)}</td><td>${s.cho}</td><td>${s.ke}</td><td>${r}</td><td class="${a<0?"neg":a<=2?"low":""}">${a}</td><td>${s.di}</td><td><button class="sm" data-lab="${esc(k)}">Nhãn QR</button></td></tr>`;}
+  $("tInv").innerHTML=h;
+  const ids=Object.keys(S.orders).reverse();
+  let o="<tr><th>Mã đơn</th><th>Sản phẩm (đã quét/cần)</th><th>Trạng thái</th><th></th></tr>";
+  if(!ids.length)o+='<tr><td colspan="4" style="text-align:left;color:var(--mute)">Chưa có đơn nào.</td></tr>';
+  ids.forEach(id=>{const d=S.orders[id];
+    o+=`<tr><td class="mono">${esc(id)}${d.cust?`<br><small style="font-weight:400">${esc(d.cust)}</small>`:""}</td><td style="text-align:left">${Object.entries(d.lines).map(([k,l])=>`${esc(k)}: ${l.p}/${l.q}`).join("<br>")}</td><td><span class="tag ${d.done?"done":""}">${d.done?"Đã xuất đi":"Chờ đóng hàng"}</span></td><td><button class="sm" data-slip="${esc(id)}">Phiếu QR</button>${d.done?"":` <button class="sm p" data-open="${esc(id)}">Quét đơn</button>`}</td></tr>`;});
+  $("tOrd").innerHTML=o;
+  const open=ids.filter(i=>!S.orders[i].done),cur=$("selOrder").value;
+  $("selOrder").innerHTML=open.length?open.map(i=>`<option>${esc(i)}</option>`).join(""):"<option value=''>Chưa có đơn đang chờ</option>";
+  if(open.includes(cur))$("selOrder").value=cur;
+  $("dSku").innerHTML=Object.keys(S.sk).map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
+  $("nextCode").textContent=nextCode();
+  $("draft").innerHTML=Object.entries(draft).map(([k,q])=>`<div><span class="mono">${esc(k)}</span><span>${q} <button class="sm" data-rm="${esc(k)}">Bỏ</button></span></div>`).join("")||'<p class="hint">Chưa có sản phẩm nào trong đơn.</p>';
+  $("log").innerHTML=S.log.map(l=>`<div><span>${l.t}</span>${esc(l.x)}</div>`).join("")||'<div style="color:var(--mute)">Chưa có lần quét nào.</div>';
+  $("fOrder").hidden=mode!=="out";$("fQty").hidden=mode!=="in";
+  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+  save();
+}
+function route(raw){
+  const c=raw.trim().toUpperCase();if(!c)return;
+  if(S.orders[c]){
+    if(S.orders[c].done)return say(`Đơn ${c} đã xuất xong.`,0);
+    mode="out";render();$("selOrder").value=c;return say(`Đã mở đơn ${c}. Quét từng sản phẩm để đối chiếu.`,1);}
+  if(new RegExp("^[A-Z]{1,5}-\\d{4}$").test(c)&&mode!=="in")return say(`Không tìm thấy đơn ${c}.`,0);
+  doScan(c);
+}
+function doScan(code){
+  let s=S.sk[code];
+  if(mode==="in"){
+    const q=Math.max(1,parseInt($("qty").value)||1);
+    if(!s)S.sk[code]=s={n:"SKU mới: "+code,cho:0,ke:0,di:0};
+    s.cho+=q;addLog(`Nhập ${q} x ${code}`);say(`Đã nhập ${q} x ${code}. Chờ gắn nhãn: ${s.cho}.`,1);
+  }else if(mode==="lab"){
+    if(!s)return say(`Không có SKU ${code} trong hệ thống.`,0);
+    if(s.cho<1)return say(`${code}: không còn hàng chờ gắn nhãn.`,0);
+    s.cho--;s.ke++;addLog(`Gắn nhãn, lên kệ ${code}`);say(`Đã gắn nhãn ${code}. Trên kệ: ${s.ke}.`,1);
+  }else{
+    const id=$("selOrder").value,od=S.orders[id];
+    if(!od)return say("Hãy quét mã đơn hoặc chọn đơn trước.",0);
+    const l=od.lines[code];
+    if(!s||!l){addLog(`SAI: quét ${code} không thuộc đơn ${id}`);render();return say(`SAI HÀNG: ${code} không có trong đơn ${id}.`,0);}
+    if(l.p>=l.q)return say(`${code} đã quét đủ ${l.q} cho đơn ${id}.`,0);
+    if(s.ke<1)return say(`${code} hết hàng trên kệ.`,0);
+    s.ke--;s.di++;l.p++;addLog(`Xuất ${code} cho đơn ${id} (${l.p}/${l.q})`);
+    if(Object.values(od.lines).every(x=>x.p>=x.q)){od.done=1;addLog(`Đơn ${id} đủ hàng, sẵn sàng giao`);say(`Đơn ${id} đã quét đủ. Dán tem vận chuyển và bàn giao.`,1);}
+    else say(`Đúng hàng: ${code} (${l.p}/${l.q}) cho đơn ${id}.`,1);
+  }
+  render();
+}
+// camera
+async function camStart(){
+  if(stream)return camStop();
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});}
+  catch(e){stream=null;return say("Không mở được camera (có thể chưa cấp quyền, hoặc khung xem này chặn camera). Hãy mở liên kết trang trong trình duyệt riêng, hoặc dùng nút Chụp ảnh mã.",0);}
+  $("vid").srcObject=stream;await $("vid").play();$("cam").classList.add("on");$("camBtn").textContent="Tắt camera";
+  if("BarcodeDetector" in window){try{det=new BarcodeDetector({formats:["qr_code","code_128","code_39","ean_13"]})}catch(e){det=null}}
+  loop();
+}
+function camStop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("cam").classList.remove("on");$("camBtn").textContent="Quét bằng camera điện thoại";}
+function decodeCanvas(src,w,h){const cv=$("cv"),sc=Math.min(1,640/w);cv.width=w*sc;cv.height=h*sc;const g=cv.getContext("2d",{willReadFrequently:true});g.drawImage(src,0,0,cv.width,cv.height);
+  const d=g.getImageData(0,0,cv.width,cv.height),q=window.jsQR&&jsQR(d.data,d.width,d.height);return q?q.data:"";}
+async function loop(){
+  if(!stream)return;const v=$("vid");
+  if(v.readyState>=2&&v.videoWidth){let code="";
+    if(det){try{const r=await det.detect(v);if(r[0])code=r[0].rawValue}catch(e){}}
+    if(!code)code=decodeCanvas(v,v.videoWidth,v.videoHeight);
+    const t=Date.now();if(code&&(code!==lastC||t-lastT>2500)){lastC=code;lastT=t;route(code);}}
+  setTimeout(()=>requestAnimationFrame(loop),120);
+}
+$("camBtn").onclick=camStart;
+$("photoBtn").onclick=()=>$("photo").click();
+$("photo").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=async()=>{let code="";
+    if("BarcodeDetector" in window){try{const d=new BarcodeDetector();const r=await d.detect(img);if(r[0])code=r[0].rawValue}catch(x){}}
+    if(!code)code=decodeCanvas(img,img.width,img.height);
+    URL.revokeObjectURL(img.src);code?route(code):say("Không đọc được mã trong ảnh. Chụp gần hơn, đủ sáng, rồi thử lại.",0);};
+  img.src=URL.createObjectURL(f);e.target.value="";};
+$("scan").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();route(e.target.value);e.target.value="";}});
+$("modes").onclick=e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;
+  say({in:"Nhập hàng: quét SKU của hàng mới về.",lab:"Gắn nhãn: quét từng sản phẩm sau khi dán nhãn.",out:"Xuất hàng: quét mã đơn trước, rồi quét từng sản phẩm."}[mode],1);render();};
+$("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.id==="t-"+b.dataset.t));
+  if(b.dataset.t!=="in")camStop();};
+document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.lab)label(b.dataset.lab);
+  if(b.dataset.slip)slip(b.dataset.slip);
+  if(b.dataset.rm){delete draft[b.dataset.rm];render();}
+  if(b.dataset.open){mode="out";document.querySelector('nav button[data-t="in"]').click();render();$("selOrder").value=b.dataset.open;say(`Đã mở đơn ${b.dataset.open}. Quét từng sản phẩm.`,1);}});
+$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.remove("on");};
+$("pfx").onchange=e=>{let v=e.target.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);if(!v)v="DH";e.target.value=v;S.pfx=v;render();};
+$("dAdd").onclick=()=>{const k=$("dSku").value,q=Math.max(1,parseInt($("dQty").value)||1);if(!k)return;draft[k]=(draft[k]||0)+q;render();};
+$("mkOrder").onclick=()=>{
+  const ks=Object.keys(draft);if(!ks.length)return say("Hãy thêm ít nhất một sản phẩm vào đơn.",0);
+  for(const k of ks){const a=S.sk[k].ke-reserved(k);if(draft[k]>a)return say(`${k} chỉ còn ${a} có thể bán, đơn cần ${draft[k]}.`,0);}
+  if(S.seq>=9999)return say("Đã dùng hết 9999 số cho phần chữ này. Hãy đổi phần chữ.",0);
+  const id=nextCode();S.seq=parseInt(id.split("-")[1]);
+  const lines={};ks.forEach(k=>lines[k]={q:draft[k],p:0});
+  S.orders[id]={lines,done:0,cust:$("cust").value.trim()};draft={};$("cust").value="";
+  addLog(`Tạo đơn ${id}, đã giữ tồn`);render();slip(id);};
+$("reset").onclick=()=>{if($("reset").dataset.c){S=seed();draft={};$("reset").dataset.c="";$("reset").textContent="Đặt lại dữ liệu mẫu";render();}
+  else{$("reset").dataset.c=1;$("reset").textContent="Nhấn lần nữa để xác nhận";setTimeout(()=>{$("reset").dataset.c="";$("reset").textContent="Đặt lại dữ liệu mẫu"},3000);}};
+$("pfx").value=S.pfx||"DH";render();
+</script>
+</body>
+</html>

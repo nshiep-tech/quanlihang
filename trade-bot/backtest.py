@@ -48,9 +48,13 @@ class Result:
 
 def run_backtest(df: pd.DataFrame, position: pd.Series, *, spread: float = 0.30,
                  commission: float = 0.0, lot_oz: float = 100, initial_capital: float = 10_000,
-                 sl: float | pd.Series | None = None, tp: float | pd.Series | None = None) -> Result:
+                 sl: float | pd.Series | None = None, tp: float | pd.Series | None = None,
+                 be_at: float | None = None, trail: float | None = None) -> Result:
     """sl/tp: khoảng cách USD từ giá vào lệnh; có thể là số cố định hoặc Series (vd 2*ATR),
-    khi là Series thì lấy giá trị của nến ngay trước nến vào lệnh."""
+    khi là Series thì lấy giá trị của nến ngay trước nến vào lệnh.
+    be_at: khi giá đi có lợi >= be_at x khoảng SL (R) thì dời SL về giá vào lệnh (hòa vốn).
+    trail: trailing stop cách đỉnh/đáy có lợi nhất trail x R. Cả hai cập nhật ở cuối nến
+    (áp dụng từ nến sau) nên không nhìn trước tương lai."""
     pos = position.reindex(df.index).fillna(0).clip(-1, 1).astype(int).shift(1).fillna(0).astype(int)
     o, h, l, c = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
     idx = df.index
@@ -85,16 +89,26 @@ def run_backtest(df: pd.DataFrame, position: pd.Series, *, spread: float = 0.30,
                    "tp_d": tp_arr[i] if tp_arr is not None else np.nan}
         if cur is not None and (sl_arr is not None or tp_arr is not None):
             s, e = cur["side"], cur["entry"]
-            sl_px = e - s * cur["sl_d"] if cur["sl_d"] == cur["sl_d"] else None
+            sl_px = cur.get("stop", e - s * cur["sl_d"] if cur["sl_d"] == cur["sl_d"] else None)
             tp_px = e + s * cur["tp_d"] if cur["tp_d"] == cur["tp_d"] else None
             hit_sl = sl_px is not None and (l[i] <= sl_px if s > 0 else h[i] >= sl_px)
             hit_tp = tp_px is not None and (h[i] >= tp_px if s > 0 else l[i] <= tp_px)
             if hit_sl or hit_tp:
                 blocked = cur["side"]
             if hit_sl:  # bảo thủ: nếu cả SL và TP cùng chạm trong 1 nến thì tính SL
-                close_trade(i, sl_px, "sl")
+                close_trade(i, sl_px, "sl" if (sl_px - e) * s < 0 else "sl_hoa_von_hoac_trail")
             elif hit_tp:
                 close_trade(i, tp_px, "tp")
+            elif sl_px is not None and (be_at or trail):
+                r = cur["sl_d"]
+                cur["best"] = max(cur.get("best", e) * s, (h[i] if s > 0 else l[i]) * s) * s
+                new = sl_px
+                if be_at and (cur["best"] - e) * s >= be_at * r:
+                    new = e if s > 0 and new < e or s < 0 and new > e else new
+                if trail:
+                    t_px = cur["best"] - s * trail * r
+                    new = max(new, t_px) if s > 0 else min(new, t_px)
+                cur["stop"] = new
         unreal = (c[i] - cur["entry"]) * cur["side"] * lot_oz if cur else 0.0
         equity[i] = initial_capital + realized + unreal
     if cur is not None:
